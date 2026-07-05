@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIKU MODS · Authorization</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: #08080e;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: radial-gradient(ellipse at 50% 0%, rgba(108,92,231,0.05), transparent 60%);
+        }
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: rgba(16,16,28,0.92);
+            backdrop-filter: blur(32px);
+            border-radius: 28px;
+            padding: 44px 36px;
+            border: 1px solid rgba(255,255,255,0.04);
+            box-shadow: 0 48px 96px rgba(0,0,0,0.9);
+        }
+        .brand { text-align:center; margin-bottom:32px; }
+        .brand .icon {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, #6c5ce7, #a855f7);
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+        .brand h1 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 300;
+            letter-spacing: 4px;
+        }
+        .brand h1 span {
+            color: #6c5ce7;
+            font-weight: 700;
+        }
+        .brand p {
+            color: rgba(255,255,255,0.3);
+            font-size: 9px;
+            letter-spacing: 3px;
+            margin-top: 4px;
+        }
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block;
+            color: rgba(255,255,255,0.4);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+        .field input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-family: monospace;
+            transition: 0.3s;
+            outline: none;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        .field input:focus {
+            border-color: rgba(108,92,231,0.4);
+            background: rgba(108,92,231,0.03);
+        }
+        .field input::placeholder {
+            color: rgba(255,255,255,0.1);
+            letter-spacing: 1px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #6c5ce7, #a855f7);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(108,92,231,0.2); }
+        .btn:disabled { opacity:0.3; cursor:not-allowed; transform:none; }
+        .btn-telegram {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0088cc, #006699);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            text-align: center;
+            margin-top: 12px;
+        }
+        .btn-telegram:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(0, 136, 204, 0.25);
+        }
+        .btn-telegram i { margin-right: 8px; }
+        .msg {
+            text-align:center;
+            margin-top: 14px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            display:none;
+        }
+        .msg.error { display:block; color:#ef4444; background:rgba(239,68,68,0.04); border:1px solid rgba(239,68,68,0.06); }
+        .msg.success { display:block; color:#34d399; background:rgba(52,211,153,0.04); border:1px solid rgba(52,211,153,0.06); }
+        .footer { text-align:center; margin-top: 16px; color:rgba(255,255,255,0.2); font-size:8px; letter-spacing:3px; }
+        .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,0.1); border-top-color:#fff; border-radius:50%; animation:spin 0.6s linear infinite; margin-right:8px; vertical-align:middle; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .expiry-banner {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            text-align: center;
+            display: none;
+        }
+        .expiry-banner.show { display: block; }
+        .expiry-banner .msg-text {
+            color: #f87171;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .expiry-banner .msg-text i {
+            margin-right: 8px;
+            color: #ef4444;
+        }
+        .divider {
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            margin: 14px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="brand">
+            <div class="icon"><i class="fas fa-key"></i></div>
+            <h1>NIKUMODS<span>OFC</span></h1>
+            <p>PROXY ACCESS</p>
+        </div>
+        <div class="expiry-banner" id="expiryBanner">
+            <div class="msg-text"><i class="fas fa-triangle-exclamation"></i> <span id="expiryMessage">V2 EXPIRED DOWNLOAD V3 NOW JOIN TG</span></div>
+        </div>
+        <div class="field">
+            <label>Enter License Key</label>
+            <input type="text" id="keyInput" placeholder="NIKUMODS-OFC-XXXX" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="btn" id="verifyBtn" onclick="verifyKey()"><i class="fas fa-unlock"></i> Activate</button>
+        <div class="msg" id="msgBox"></div>
+        <hr class="divider">
+        <a href="https://t.me/your_telegram_channel" class="btn-telegram" id="keyTelegramBtn" target="_blank"><i class="fab fa-telegram-plane"></i> JOIN TELEGRAM</a>
+        <div class="footer">SECURE</div>
+    </div>
+
+    <script>
+        // CONFIGURATION OPTIONS (Since GitHub Pages has no database backend)
+        const CONFIG = {
+            showExpiryBanner: true,
+            expiryMessage: "V2 EXPIRED DOWNLOAD V3 NOW JOIN TG",
+            telegramLink: "https://t.me/your_telegram_channel", // Change to your real Telegram Link
+            validKeys: [
+                "NIKUMODS-OFC-1234",
+                "NIKUMODS-OFC-ADMIN",
+                "NIKUMODS-OFC-FREE"
+            ]
+        };
+
+        // Initialize Page configuration
+        if (CONFIG.showExpiryBanner) {
+            document.getElementById('expiryBanner').className = 'expiry-banner show';
+            document.getElementById('expiryMessage').textContent = CONFIG.expiryMessage;
+        }
+        document.getElementById('keyTelegramBtn').href = CONFIG.telegramLink;
+
+        document.getElementById('keyInput').addEventListener('keydown', function(e) {
+            if(e.key === 'Enter') verifyKey();
+        });
+        
+        function verifyKey() {
+            const inputKey = document.getElementById('keyInput').value.trim();
+            const btn = document.getElementById('verifyBtn');
+            const msg = document.getElementById('msgBox');
+            
+            if(!inputKey) {
+                msg.className = 'msg error';
+                msg.textContent = 'Please enter your license key';
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Verifying...';
+            msg.className = 'msg';
+            
+            // Simulating a tiny network delay for look-and-feel
+            setTimeout(() => {
+                if(CONFIG.validKeys.includes(inputKey)) {
+                    msg.className = 'msg success';
+                    msg.textContent = '✓ Authorization Successful!';
+                    btn.innerHTML = '<i class="fas fa-check"></i> Authorized';
+                    
+                    // Optional: Save successful verification to device memory
+                    localStorage.setItem('niku_authorized', 'true');
+                    
+                    // Optional: Redirect somewhere else after successful login
+                    // setTimeout(() => { window.location.href = "https://google.com"; }, 1000);
+                } else {
+                    msg.className = 'msg error';
+                    msg.textContent = '✗ Invalid or Expired Key';
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-unlock"></i> Activate';
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
